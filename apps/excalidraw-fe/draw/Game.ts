@@ -193,7 +193,6 @@ export class Game {
     if (this.clicked === false) return;
     const width = e.offsetX - this.startX;
     const height = e.offsetY - this.startY;
-    if (this.shapeKind.current !== "pencil") this.ClearCanvas();
 
     this.ctx.strokeStyle = this.strokeColor.current;
     this.ctx.beginPath();
@@ -212,11 +211,6 @@ export class Game {
         break;
       case "triangle":
         this.CreateTriangle(e.offsetX, e.offsetY);
-        break;
-      case "pencil":
-        this.CreateWithPencil(e.offsetX, e.offsetY);
-        this.startX = e.offsetX;
-        this.startY = e.offsetY;
         break;
       default:
         break;
@@ -246,28 +240,6 @@ export class Game {
     this.ctx.lineTo(this.startX, offsetY);
     this.ctx.lineTo(offsetX, offsetY);
     this.ctx.closePath();
-  }
-  CreateWithPencil(offsetX: number, offsetY: number) {
-    this.ctx.moveTo(this.startX, this.startY);
-    this.ctx.lineTo(offsetX, offsetY);
-    this.ctx.lineCap = "round";
-    this.ctx.lineJoin = "round";
-    const shape: Shapes = {
-      id: crypto.randomUUID(),
-      type: "line",
-      strokeColor: this.strokeColor.current,
-      startX: this.startX,
-      startY: this.startY,
-      endX: offsetX,
-      endY: offsetY,
-    };
-    this.existingShapes.push(shape);
-    const data = JSON.stringify({
-      type: "shape:freehand",
-      roomId: this.roomId,
-      shape: JSON.stringify(shape),
-    });
-    this.sendMessage(data);
   }
 
   BroadCastRectangle(width: number, height: number) {
@@ -356,7 +328,6 @@ export class Game {
     if (!popped) return;
     this.history.push(popped);
     this.ClearCanvas();
-    if (popped.type === "pencil") return;
     const data = {
       type: "shape:delete",
       shape: popped,
@@ -369,7 +340,6 @@ export class Game {
     if (!popped) return;
     this.existingShapes.push(popped);
     this.ClearCanvas();
-    if (popped.type === "pencil") return;
     const data = {
       type: "shape:create",
       shape: JSON.stringify(popped),

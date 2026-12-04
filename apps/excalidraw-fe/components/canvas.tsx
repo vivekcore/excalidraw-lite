@@ -149,7 +149,7 @@ export default function Canvas({
     { id: "ellipse", icon: Ellipse, label: "Ellipse (E / 3)" },
     { id: "triangle", icon: Triangle, label: "Triangle (T / 4)" },
     { id: "line", icon: Minus, label: "Line (L / 5)" },
-    { id: "pencil", icon: Pencil, label: "Pencil" },
+    // { id: "pencil", icon: Pencil, label: "Pencil" },
   ] as const;
 
   return (
