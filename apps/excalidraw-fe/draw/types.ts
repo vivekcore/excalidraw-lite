@@ -7,13 +7,15 @@ export type Tshape =
   | 'pencil'
   | null;
 
-export type TStrokeStyle = "Solid" | "Doted" | "Dashed";
+export type TStrokeStyle = 'Solid' | 'Dotted' | 'Dashed';
+export type TEdgeType = 'round' | 'square'
 
 export type ShapesAttributes = {
-  width:number,
-  style:string,
-  color:string,
-}
+  width: number;
+  style: TStrokeStyle;
+  color: string;
+  edge: string;
+};
 export type Shapes =
   | {
       id: string;
@@ -22,8 +24,6 @@ export type Shapes =
       Y: number;
       width: number;
       height: number;
-      strokeColor: string;
-      strokeWidth?: number;
       attributes: ShapesAttributes;
     }
   | {
@@ -33,10 +33,7 @@ export type Shapes =
       centerY: number;
       radiusX: number;
       radiusY: number;
-      strokeColor: string;
-      strokeWidth?: number;
       attributes: ShapesAttributes;
-
     }
   | {
       id: string;
@@ -45,10 +42,7 @@ export type Shapes =
       startY: number;
       endX: number;
       endY: number;
-      strokeColor: string;
-      strokeWidth?: number;
       attributes: ShapesAttributes;
-
     }
   | {
       id: string;
@@ -57,10 +51,7 @@ export type Shapes =
       startY: number;
       endX: number;
       endY: number;
-      strokeColor: string;
-      strokeWidth?: number;
       attributes: ShapesAttributes;
-
     }
   | {
       id: string;
@@ -69,10 +60,7 @@ export type Shapes =
       startY: number;
       endX: number;
       endY: number;
-      strokeColor: string;
-      strokeWidth?: number;
       attributes: ShapesAttributes;
-
     };
 
 export interface ApiRes {

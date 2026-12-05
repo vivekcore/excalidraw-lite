@@ -1,12 +1,8 @@
 'use client';
-
 import { useState } from 'react';
 import { Palette, X } from 'lucide-react';
-import SolidStroke from "../public/strok-styles/solid.svg"
-import DotedStroke from "../public/strok-styles/dotted.svg"
-import DashedStroke from "../public/strok-styles/dashed.svg"
-import { TStrokeStyle } from '@/draw/types';
-
+import { TEdgeType, TStrokeStyle } from '@/draw/types';
+import { strokeIcons } from './strokeicons';
 
 const colors = [
   { name: 'Coral', value: '#e58b7d' },
@@ -18,15 +14,35 @@ const colors = [
 ];
 
 const strokeSizes = [2, 4, 7, 10];
-const strokeStyles = ["Solid","Dashed","Doted"]
+const strokeStyles = [
+  {
+    type: 'Solid',
+  },
+  {
+    type: 'Dotted',
+  },
+  {
+    type: 'Dashed',
+  },
+];
+const edgesStyle = [
+  {
+    type:"round",
+  },
+  {
+    type:"square",
+  }
+]
 
 interface SideBarProps {
   color: string;
   onColorChange: (color: string) => void;
   strokeWidth: number;
   strokeStyle: string;
+  edgeType: string;
   onStrokeWidthChange: (strokeWidth: number) => void;
   onStrokeStyleChange: (strokeStyle: TStrokeStyle) => void;
+  onEdgeChange: (edgeType: TEdgeType) => void;
 }
 
 export default function SideBar({
@@ -34,11 +50,13 @@ export default function SideBar({
   onColorChange,
   strokeWidth,
   strokeStyle,
+  edgeType,
   onStrokeWidthChange,
   onStrokeStyleChange,
+  onEdgeChange
 }: SideBarProps) {
-  const [stylePanelOpen, setStylePanelOpen] = useState(false);
-
+  const [stylePanelOpen, setStylePanelOpen] = useState(true);
+console.log(edgeType);
   return (
     <>
       <button
@@ -144,7 +162,7 @@ export default function SideBar({
                 className={`flex h-10 flex-col items-center justify-center gap-1 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfc76a] ${
                   strokeWidth === size
                     ? 'bg-[#dfc76a]/15 text-[#dfc76a]'
-                    : 'text-neutral-500 hover:bg-neutral-800 hover:text-neutral-200'
+                    : 'text-neutral-300 hover:bg-neutral-800 hover:text-neutral-200'
                 }`}
                 aria-label={`${size}px stroke thickness`}
                 aria-pressed={strokeWidth === size}
@@ -160,8 +178,8 @@ export default function SideBar({
         </div>
         <div className="my-4 h-px bg-neutral-800" />
         <div>
-             <div className="flex items-center justify-between">
-             <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">
               Stroke Style
             </h3>
             <span className="text-xs font-medium tabular-nums text-neutral-500">
@@ -169,18 +187,56 @@ export default function SideBar({
             </span>
           </div>
           <div className="mt-3 grid grid-cols-4 gap-1.5">
-            {strokeStyles.map((style) => (
-              <button
-                key={style}
-                type="button"
-                
-              >
-
-              </button>
-            ))}
+            {strokeStyles.map((style) => {
+              const Icon = strokeIcons[style.type as TStrokeStyle];
+              return (
+                <button
+                  key={style.type}
+                  onClick={() =>  onStrokeStyleChange(style.type as TStrokeStyle)}
+                  className={`flex h-10 flex-col items-center justify-center gap-1 rounded-lg transition-colors ${
+                    strokeStyle === style.type
+                      ? 'bg-[#dfc76a]/15 text-[#dfc76a]'
+                      : 'text-neutral-300 hover:bg-neutral-800 hover:text-neutral-200'
+                  }`}
+                  title={style.type}
+                >
+                  <Icon />
+                </button>
+              );
+            })}
           </div>
         </div>
-         
+
+        <div className="my-4 h-px bg-neutral-800" />
+            <div>
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">
+              Edges Style
+            </h3>
+            <span className="text-xs font-medium tabular-nums text-neutral-500">
+              {edgeType.charAt(0).toUpperCase() + edgeType.slice(1)}
+            </span>
+          </div>
+          <div className="mt-3 grid grid-cols-4 gap-1.5">
+            {edgesStyle.map((style) => {
+              const Icon = strokeIcons[style.type as TEdgeType];
+              return (
+                <button
+                  key={style.type}
+                   onClick={() =>  onEdgeChange(style.type as TEdgeType)}
+                  className={`flex h-10 flex-col items-center justify-center gap-1 rounded-lg transition-colors  ${
+                    edgeType === style.type
+                      ? 'bg-[#dfc76a]/15 text-[#dfc76a]'
+                      : 'text-neutral-300 hover:bg-neutral-800 hover:text-neutral-200'
+                  }`}
+                  title={style.type}
+                >
+               <Icon/>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </aside>
     </>
   );

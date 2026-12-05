@@ -3,21 +3,27 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LocalGame } from '@/draw/local-draw';
-import { TStrokeStyle, type Tshape } from '@/draw/types';
+import { TEdgeType, TStrokeStyle, type Tshape } from '@/draw/types';
 import DrawingControls from './drawing-controls';
+import { deleteAllDrawings } from '@/db/drawing-storage';
+import Warning from './warning';
 
 export default function LocalCanvas() {
   const [color, setColor] = useState('#dfc76a');
   const [shape, setShape] = useState<Tshape>(null);
-  const [strokeWidth, setStrokeWidth] = useState(4);
-  const [strokeStyle, setStrokeStyle] = useState<TStrokeStyle>("Solid");
+  const [strokeWidth, setStrokeWidth] = useState(2);
+  const [strokeStyle, setStrokeStyle] = useState<TStrokeStyle>('Solid');
+  const [edgeType,setEdgeType] = useState<TEdgeType>("round");
   const shapeRef = useRef<Tshape>(null);
   const colorRef = useRef(color);
   const strokeStyleRef = useRef(strokeStyle);
   const strokeWidthRef = useRef(strokeWidth);
+  const edgeTypeRef = useRef(edgeType)
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<LocalGame>(null);
   const router = useRouter();
+  const [showConfirm, setShowConfirm] = useState(false);
+  
 
   useEffect(() => {
     colorRef.current = color;
@@ -29,8 +35,11 @@ export default function LocalCanvas() {
 
   useEffect(() => {
     strokeStyleRef.current = strokeStyle;
-  },[strokeStyle])
-  
+  }, [strokeStyle]);
+
+  useEffect(() => {
+    edgeTypeRef.current = edgeType;
+  }, [edgeType])
   useEffect(() => {
     shapeRef.current = shape;
   }, [shape]);
@@ -42,11 +51,12 @@ export default function LocalCanvas() {
       colorRef,
       strokeWidthRef,
       strokeStyleRef,
+      edgeTypeRef,
       shapeRef,
     );
     gameRef.current = game;
     return () => game.destroy();
-  }, []);
+  }, [showConfirm]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -85,6 +95,11 @@ export default function LocalCanvas() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const handleClearCanvas = async () => {
+    await deleteAllDrawings();
+    setShowConfirm(false)
+  }
+
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#171613]">
       <canvas
@@ -98,9 +113,11 @@ export default function LocalCanvas() {
         color={color}
         onColorChange={setColor}
         strokeWidth={strokeWidth}
-        strokeStyle=''
+        strokeStyle={strokeStyle}
+        edgeType={edgeType}
         onStrokeWidthChange={setStrokeWidth}
         onStrokeStyleChange={setStrokeStyle}
+        onEdgeChange={setEdgeType}
         onUndo={() => {
           gameRef.current?.undo();
         }}
@@ -108,8 +125,19 @@ export default function LocalCanvas() {
           gameRef.current?.redo();
         }}
         onBack={() => router.push('/')}
+        onClear={() => setShowConfirm(true)}
         title="Untitled sketch"
         mode="private"
+      />
+
+      <Warning
+        isOpen={showConfirm}
+        title="Clear this canvas?"
+        message="This will remove every shape from the shared room. This action cannot be undone."
+        onConfirm={handleClearCanvas}
+        onCancel={() => setShowConfirm(false)}
+        confirmLabel="Clear canvas"
+        isDangerous
       />
     </main>
   );

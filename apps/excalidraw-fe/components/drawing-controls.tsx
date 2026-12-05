@@ -15,7 +15,7 @@ import {
   Undo2,
   type LucideIcon,
 } from 'lucide-react';
-import type { Tshape, TStrokeStyle } from '@/draw/types';
+import type { TEdgeType, Tshape, TStrokeStyle } from '@/draw/types';
 import SideBar from './sidebar';
 
 const tools: {
@@ -43,8 +43,10 @@ interface DrawingControlsProps {
   onColorChange: (color: string) => void;
   strokeWidth: number;
   strokeStyle: string;
+  edgeType: string;
   onStrokeWidthChange: (strokeWidth: number) => void;
   onStrokeStyleChange: (strokeStyle: TStrokeStyle) => void;
+  onEdgeChange: (edgeType: TEdgeType) => void;
   onUndo: () => void;
   onRedo: () => void;
   onBack: () => void;
@@ -63,8 +65,10 @@ export default function DrawingControls({
   onColorChange,
   strokeWidth,
   strokeStyle,
+  edgeType,
   onStrokeWidthChange,
   onStrokeStyleChange,
+  onEdgeChange,
   onUndo,
   onRedo,
   onBack,
@@ -133,7 +137,7 @@ export default function DrawingControls({
 
       <nav
         aria-label="Drawing tools"
-        className="fixed left-1/2 top-[2rem] z-20 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-xl border border-amber-100 bg-neutral-900/95 p-1.5 backdrop-blur-md transition-all duration-200 sm:top-[2rem] sm:gap-1 scrollbar-none"
+        className="fixed left-1/2 top-[2rem] z-20 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-xl border p-1.5 transition-all duration-200 sm:top-[2rem] sm:gap-1 scrollbar-none shadow-lg shadow-black/20 backdrop-blur-md border-neutral-800 bg-neutral-900/95"
       >
         {tools.map(({ id, label, shortcut, icon: Icon }) => {
           const isActive = shape === id;
@@ -144,7 +148,7 @@ export default function DrawingControls({
               onClick={() => onShapeChange(id)}
               className={`group relative grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfc76a] ${
                 isActive
-                  ? 'bg-[#dfc76a] text-[#171613] shadow-md shadow-[#dfc76a]/15'
+                  ? 'bg-[#dfc76a] text-[#171613] '
                   : 'text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100'
               }`}
               aria-label={`${label} tool (${shortcut})`}
@@ -159,7 +163,7 @@ export default function DrawingControls({
             </button>
           );
         })}
-        <div className="mx-1 h-6 w-px shrink-0 bg-amber-100" />
+        <div className="mx-1 h-6 w-px shrink-0 bg-neutral-500" />
         <button
           type="button"
           onClick={onUndo}
@@ -186,6 +190,8 @@ export default function DrawingControls({
         onStrokeWidthChange={onStrokeWidthChange}
         strokeStyle={strokeStyle}
         onStrokeStyleChange={onStrokeStyleChange}
+        onEdgeChange={onEdgeChange}
+        edgeType={edgeType}
       />
     </>
   );

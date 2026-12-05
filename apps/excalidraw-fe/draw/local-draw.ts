@@ -1,5 +1,5 @@
 import { createDrawing, getAllDrawings } from '@/db/drawing-storage';
-import { Shapes, TStrokeStyle } from './types';
+import { Shapes, TEdgeType, TStrokeStyle } from './types';
 import { Tshape } from './types';
 
 export class LocalGame {
@@ -11,7 +11,8 @@ export class LocalGame {
   private maxHistory: number;
   private strokeColor: { current: string };
   private strokeWidth: { current: number };
-  private strokeStyle: {current: TStrokeStyle};
+  private strokeStyle: { current: TStrokeStyle };
+  private edgeType: {current: TEdgeType};
   private shapeKind: { current: Tshape };
   private clicked: boolean;
   private startX: number;
@@ -21,7 +22,8 @@ export class LocalGame {
     canvas: HTMLCanvasElement,
     strokeColor: { current: string },
     strokeWidth: { current: number },
-    strokeStyle: {current: TStrokeStyle},
+    strokeStyle: { current: TStrokeStyle },
+    edgeType: {current: TEdgeType},
     shapeKind: { current: Tshape },
     clicked: boolean = false,
     startX: number = 0,
@@ -36,6 +38,7 @@ export class LocalGame {
     this.strokeColor = strokeColor;
     this.strokeWidth = strokeWidth;
     this.strokeStyle = strokeStyle;
+    this.edgeType = edgeType;
     this.shapeKind = shapeKind;
     this.clicked = clicked;
     this.startX = startX;
@@ -65,44 +68,46 @@ export class LocalGame {
       this.drawShapes(shape);
     });
   }
-
+ getStrokeType(type:TStrokeStyle=this.strokeStyle.current) {
+  if (type === 'Solid') {
+      this.ctx.setLineDash([]);
+    } else if (type === 'Dashed') {
+      this.ctx.setLineDash([10, 5]);
+    } else if (type === 'Dotted') {
+      this.ctx.setLineDash([1, 8]);
+    }
+ }
   drawShapes(shape: Shapes) {
     this.ctx.strokeStyle = this.strokeColor.current;
     this.ctx.lineWidth = this.strokeWidth.current;
-    if(this.strokeStyle.current === "Solid"){
-      this.ctx.setLineDash([]);
-    }else if(this.strokeStyle.current === "Dashed"){
-     this.ctx.setLineDash([10, 5]);
-    }else if (this.strokeStyle.current === "Doted"){
-    this.ctx.setLineDash([1, 8]);
-    }
+    this.ctx.quadraticCurveTo(200, 100, 200, 120);
+
+    this.getStrokeType();
     this.ctx.beginPath();
-    this.ctx.lineCap = 'round';
-    this.ctx.lineJoin = 'round';
     switch (shape.type) {
       case 'rectangle':
-        this.ctx.strokeStyle = shape.strokeColor;
+        this.ctx.strokeStyle = shape.attributes.color;
+        this.ctx.lineWidth = shape.attributes.width
+        this.getStrokeType(shape.attributes.style)
         this.ctx.strokeRect(shape.X, shape.Y, shape.width, shape.height);
         break;
       case 'ellipse':
-        this.ctx.strokeStyle = shape.strokeColor;
-        this.ctx.ellipse(
-          shape.centerX,
-          shape.centerY,
-          shape.radiusX,
-          shape.radiusY,
-          0,
-          0,
-          2 * Math.PI,
-        );
+        this.ctx.strokeStyle = shape.attributes.color;
+        this.ctx.lineWidth = shape.attributes.width
+        this.getStrokeType(shape.attributes.style)
+        this.ctx.ellipse(shape.centerX,shape.centerY,shape.radiusX,shape.radiusY,0,0,2 * Math.PI,);
         break;
       case 'line':
-        this.ctx.strokeStyle = shape.strokeColor;
+        this.ctx.strokeStyle = shape.attributes.color;
+        this.ctx.lineWidth = shape.attributes.width
+        this.getStrokeType(shape.attributes.style)
         this.ctx.moveTo(shape.startX, shape.startY);
         this.ctx.lineTo(shape.endX, shape.endY);
         break;
       case 'triangle':
-        this.ctx.strokeStyle = shape.strokeColor;
+        this.ctx.strokeStyle = shape.attributes.color;
+        this.ctx.lineWidth = shape.attributes.width
+        this.getStrokeType(shape.attributes.style)
         this.ctx.moveTo((shape.startX + shape.endX) / 2, shape.startY);
         this.ctx.lineTo(shape.startX, shape.endY);
         this.ctx.lineTo(shape.endX, shape.endY);
@@ -139,6 +144,7 @@ export class LocalGame {
     this.clicked = true;
     this.startX = e.offsetX;
     this.startY = e.offsetY;
+
   };
   private onMouseUp = (e: MouseEvent) => {
     this.clicked = false;
@@ -161,15 +167,16 @@ export class LocalGame {
       default:
         break;
     }
-    if (this.shapeKind.current !== 'pencil') {
       this.ClearCanvas();
-    }
   };
   private onMouseMove = (e: MouseEvent) => {
     if (this.clicked === false) return;
     const width = e.offsetX - this.startX;
     const height = e.offsetY - this.startY;
     this.ClearCanvas();
+    this.getStrokeType();
+    this.ctx.quadraticCurveTo(200, 100, 200, 120);
+
     this.ctx.beginPath();
     switch (this.shapeKind.current) {
       case 'rectangle':
@@ -221,12 +228,16 @@ export class LocalGame {
     const shape: Shapes = {
       id: crypto.randomUUID(),
       type: 'rectangle',
-      strokeColor: this.strokeColor.current,
-      strokeWidth: this.strokeWidth.current,
       X: this.startX,
       Y: this.startY,
       width,
       height,
+           attributes:{
+        style:this.strokeStyle.current,
+        color:this.strokeStyle.current,
+        width:this.strokeWidth.current,
+        edge:this.edgeType.current
+      }
     };
     this.existingShapes.push(shape);
 
@@ -246,8 +257,12 @@ export class LocalGame {
       centerY,
       radiusX,
       radiusY,
-      strokeColor: this.strokeColor.current,
-      strokeWidth: this.strokeWidth.current,
+           attributes:{
+        style:this.strokeStyle.current,
+        color:this.strokeColor.current,
+        width:this.strokeWidth.current,
+        edge:this.edgeType.current
+      }
     };
     this.existingShapes.push(shape);
     createDrawing(shape);
@@ -260,8 +275,13 @@ export class LocalGame {
       startY: this.startY,
       endX: offsetX,
       endY: offsetY,
-      strokeColor: this.strokeColor.current,
-      strokeWidth: this.strokeWidth.current,
+           attributes:{
+        style:this.strokeStyle.current,
+        color:this.strokeColor.current,
+        width:this.strokeWidth.current,
+        edge:this.edgeType.current
+      }
+
     };
     this.existingShapes.push(shape);
     createDrawing(shape);
@@ -274,8 +294,12 @@ export class LocalGame {
       startY: this.startY,
       endX: offsetX,
       endY: offsetY,
-      strokeColor: this.strokeColor.current,
-      strokeWidth: this.strokeWidth.current,
+      attributes:{
+        style:this.strokeStyle.current,
+        color:this.strokeColor.current,
+        width:this.strokeWidth.current,
+        edge:this.edgeType.current
+      }
     };
     this.existingShapes.push(shape);
     createDrawing(shape);
