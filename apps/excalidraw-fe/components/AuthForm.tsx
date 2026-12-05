@@ -1,6 +1,6 @@
-"use client";
-import React from "react";
-import { FieldValues, Path, UseFormRegister } from "react-hook-form";
+'use client';
+import React from 'react';
+import { FieldValues, Path, UseFormRegister } from 'react-hook-form';
 interface IFeildValues<T extends FieldValues> {
   label: string;
   name: Path<T>;
@@ -12,7 +12,7 @@ export function FeildValues<T extends FieldValues>({
   label,
   name,
   register,
-  type = "text",
+  type = 'text',
 }: IFeildValues<T>) {
   return (
     <div className="space-y-2">

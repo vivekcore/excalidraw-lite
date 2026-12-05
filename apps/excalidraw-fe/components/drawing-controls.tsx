@@ -1,0 +1,192 @@
+'use client';
+
+import {
+  ArrowLeft,
+  Check,
+  Circle,
+  Copy,
+  Minus,
+  MousePointer2,
+  Paintbrush,
+  Redo2,
+  RectangleHorizontal,
+  Trash2,
+  Triangle,
+  Undo2,
+  type LucideIcon,
+} from 'lucide-react';
+import type { Tshape, TStrokeStyle } from '@/draw/types';
+import SideBar from './sidebar';
+
+const tools: {
+  id: Tshape;
+  label: string;
+  shortcut: string;
+  icon: LucideIcon;
+}[] = [
+  { id: null, label: 'Cursor', shortcut: 'V', icon: MousePointer2 },
+  {
+    id: 'rectangle',
+    label: 'Rectangle',
+    shortcut: 'R',
+    icon: RectangleHorizontal,
+  },
+  { id: 'ellipse', label: 'Ellipse', shortcut: 'E', icon: Circle },
+  { id: 'triangle', label: 'Triangle', shortcut: 'T', icon: Triangle },
+  { id: 'line', label: 'Line', shortcut: 'L', icon: Minus },
+];
+
+interface DrawingControlsProps {
+  shape: Tshape;
+  onShapeChange: (shape: Tshape) => void;
+  color: string;
+  onColorChange: (color: string) => void;
+  strokeWidth: number;
+  strokeStyle: string;
+  onStrokeWidthChange: (strokeWidth: number) => void;
+  onStrokeStyleChange: (strokeStyle: TStrokeStyle) => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  onBack: () => void;
+  title: string;
+  mode: 'private' | 'live';
+  roomId?: string;
+  copied?: boolean;
+  onCopyRoomId?: () => void;
+  onClear?: () => void;
+}
+
+export default function DrawingControls({
+  shape,
+  onShapeChange,
+  color,
+  onColorChange,
+  strokeWidth,
+  strokeStyle,
+  onStrokeWidthChange,
+  onStrokeStyleChange,
+  onUndo,
+  onRedo,
+  onBack,
+  title,
+  mode,
+  roomId,
+  copied = false,
+  onCopyRoomId,
+  onClear,
+}: DrawingControlsProps) {
+  return (
+    <>
+      <header className="fixed inset-x-3 top-3 z-30 flex h-11 items-center gap-2 sm:inset-x-5 sm:top-4 sm:h-12">
+        <div className="flex h-full shrink-0 items-center gap-1 rounded-xl border border-neutral-800 bg-neutral-900/95 p-1 shadow-lg shadow-black/20 backdrop-blur-md">
+          <button
+            type="button"
+            onClick={onBack}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfc76a]"
+            aria-label="Go back"
+            title="Go back"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#dfc76a] text-[#171613]">
+            <Paintbrush className="h-4 w-4" />
+          </span>
+          <span className="hidden max-w-36 truncate px-2 text-xs font-semibold text-neutral-200 sm:block">
+            {title}
+          </span>
+        </div>
+
+        <div className="ml-auto flex min-w-0 items-center gap-1.5 rounded-xl border border-neutral-800 bg-neutral-900/95 p-1 shadow-lg shadow-black/20 backdrop-blur-md sm:gap-2 sm:p-1.5">
+          <span className="hidden items-center gap-1.5 px-2 text-[11px] font-medium text-emerald-300 lg:inline-flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            {mode === 'live' ? 'Live' : 'Private'}
+          </span>
+          {roomId && onCopyRoomId && (
+            <button
+              type="button"
+              onClick={onCopyRoomId}
+              className="inline-flex max-w-32 items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium text-neutral-300 transition-colors hover:bg-neutral-800 sm:max-w-44"
+              title="Copy room ID"
+            >
+              <span className="hidden sm:inline">Room</span>
+              <span className="truncate font-mono">{roomId}</span>
+              {copied ? (
+                <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+              ) : (
+                <Copy className="h-3.5 w-3.5 shrink-0" />
+              )}
+            </button>
+          )}
+          {onClear && (
+            <button
+              type="button"
+              onClick={onClear}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-neutral-400 transition-colors hover:bg-rose-400/10 hover:text-rose-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400"
+              aria-label="Clear canvas"
+              title="Clear canvas"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </header>
+
+      <nav
+        aria-label="Drawing tools"
+        className="fixed left-1/2 top-[2rem] z-20 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-0.5 overflow-x-auto rounded-xl border border-amber-100 bg-neutral-900/95 p-1.5 backdrop-blur-md transition-all duration-200 sm:top-[2rem] sm:gap-1 scrollbar-none"
+      >
+        {tools.map(({ id, label, shortcut, icon: Icon }) => {
+          const isActive = shape === id;
+          return (
+            <button
+              key={id ?? 'cursor'}
+              type="button"
+              onClick={() => onShapeChange(id)}
+              className={`group relative grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfc76a] ${
+                isActive
+                  ? 'bg-[#dfc76a] text-[#171613] shadow-md shadow-[#dfc76a]/15'
+                  : 'text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100'
+              }`}
+              aria-label={`${label} tool (${shortcut})`}
+              aria-pressed={isActive}
+              title={`${label} · ${shortcut}`}
+            >
+              <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+              <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-neutral-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 sm:block">
+                {label}{' '}
+                <span className="ml-1 text-neutral-400">{shortcut}</span>
+              </span>
+            </button>
+          );
+        })}
+        <div className="mx-1 h-6 w-px shrink-0 bg-amber-100" />
+        <button
+          type="button"
+          onClick={onUndo}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfc76a]"
+          aria-label="Undo"
+          title="Undo"
+        >
+          <Undo2 className="h-[18px] w-[18px]" />
+        </button>
+        <button
+          type="button"
+          onClick={onRedo}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dfc76a]"
+          aria-label="Redo"
+          title="Redo"
+        >
+          <Redo2 className="h-[18px] w-[18px]" />
+        </button>
+      </nav>
+      <SideBar
+        color={color}
+        onColorChange={onColorChange}
+        strokeWidth={strokeWidth}
+        onStrokeWidthChange={onStrokeWidthChange}
+        strokeStyle={strokeStyle}
+        onStrokeStyleChange={onStrokeStyleChange}
+      />
+    </>
+  );
+}

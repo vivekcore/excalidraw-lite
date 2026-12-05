@@ -1,29 +1,31 @@
-"use client";
-import Canvas from "./canvas";
-import { useWebSocket } from "@/hooks/useWebSocket";
-import Chat from "./chat";
-import { useEffect, useState } from "react";
-import { Wifi, Frown } from "lucide-react";
-import { api } from "@/lib/axios";
-import { useRouter } from "next/navigation";
+'use client';
+import Canvas from './canvas';
+import { useWebSocket } from '@/hooks/useWebSocket';
+import Chat from './chat';
+import { useEffect, useState } from 'react';
+import { Wifi, Frown } from 'lucide-react';
+import { api } from '@/lib/axios';
+import { useRouter } from 'next/navigation';
 
 const RoomCanvas = ({ roomId }: { roomId: string }) => {
   const { socket, status, sendMessage, subscribe } = useWebSocket();
   const router = useRouter();
-  const [roomStatus, setRoomStatus] = useState<"loading" | "valid" | "invalid">("loading");
+  const [roomStatus, setRoomStatus] = useState<'loading' | 'valid' | 'invalid'>(
+    'loading',
+  );
 
   useEffect(() => {
     async function getRoom() {
       try {
         const response = await api.get(`/room/find/${roomId}`);
         if (response.data.data !== null) {
-          localStorage.setItem("adminId", response.data.data.adminId);
-          setRoomStatus("valid");
+          localStorage.setItem('adminId', response.data.data.adminId);
+          setRoomStatus('valid');
         } else {
-          setRoomStatus("invalid");
+          setRoomStatus('invalid');
         }
       } catch {
-        setRoomStatus("invalid");
+        setRoomStatus('invalid');
       }
     }
 
@@ -31,35 +33,41 @@ const RoomCanvas = ({ roomId }: { roomId: string }) => {
   }, [roomId]);
 
   useEffect(() => {
-    if (!socket || roomStatus !== "valid") return;
+    if (!socket || roomStatus !== 'valid') return;
     const data = JSON.stringify({
-      type: "join_room",
+      type: 'join_room',
       roomId,
     });
     sendMessage(data);
   }, [sendMessage, roomId, socket, roomStatus]);
 
-  if (roomStatus === "loading") {
+  if (roomStatus === 'loading') {
     return (
-      <div className="pixel-canvas-shell grid min-h-screen place-items-center px-5">
-        <div className="pixel-panel-strong flex items-center gap-3 p-5 font-mono text-sm font-black uppercase text-(--pixel-yellow)">
-          <Wifi className="h-5 w-5 animate-pulse text-(--pixel-cyan)" />
+      <div className="grid min-h-screen place-items-center bg-[#171613] px-5">
+        <div className="flex items-center gap-3 rounded-2xl border border-[#454238] bg-[#201f1b] px-5 py-4 text-sm font-medium text-[#c4c0b7] shadow-lg shadow-black/30">
+          <Wifi className="h-5 w-5 animate-pulse text-[#dfc76a]" />
           Checking room...
         </div>
       </div>
     );
   }
 
-  if (roomStatus === "invalid") {
+  if (roomStatus === 'invalid') {
     return (
-      <div className="pixel-canvas-shell grid min-h-screen place-items-center px-5">
-        <div className="pixel-panel-strong flex flex-col items-center gap-4 p-8 font-mono">
-          <Frown className="h-12 w-12 text-(--pixel-pink)" />
-          <h1 className="text-3xl font-black uppercase text-(--pixel-pink)">404</h1>
-          <p className="text-sm text-(--pixel-yellow)">Room not found</p>
+      <div className="grid min-h-screen place-items-center bg-[#171613] px-5">
+        <div className="flex flex-col items-center gap-4 rounded-3xl border border-[#454238] bg-[#201f1b] p-8 text-center shadow-xl shadow-black/30">
+          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#e58b7d]/10">
+            <Frown className="h-7 w-7 text-[#e58b7d]" />
+          </span>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#f4f0e8]">
+            Room not found
+          </h1>
+          <p className="text-sm text-[#aaa497]">
+            This room may have expired or the link may be incorrect.
+          </p>
           <button
-            onClick={() => router.push("/")}
-            className="pixel-button mt-2 px-4 py-2 text-xs"
+            onClick={() => router.push('/')}
+            className="mt-2 rounded-xl bg-[#dfc76a] px-4 py-2.5 text-sm font-semibold text-[#171613] transition-colors hover:bg-[#ecd981]"
           >
             Go Home
           </button>
@@ -68,19 +76,19 @@ const RoomCanvas = ({ roomId }: { roomId: string }) => {
     );
   }
 
-  if (status === "connecting" || socket === null) {
+  if (status === 'connecting' || socket === null) {
     return (
-      <div className="pixel-canvas-shell grid min-h-screen place-items-center px-5">
-        <div className="pixel-panel-strong flex items-center gap-3 p-5 font-mono text-sm font-black uppercase text-(--pixel-yellow)">
-          <Wifi className="h-5 w-5 animate-pulse text-(--pixel-cyan)" />
-          Connecting to server
+      <div className="grid min-h-screen place-items-center bg-[#171613] px-5">
+        <div className="flex items-center gap-3 rounded-2xl border border-[#454238] bg-[#201f1b] px-5 py-4 text-sm font-medium text-[#c4c0b7] shadow-lg shadow-black/30">
+          <Wifi className="h-5 w-5 animate-pulse text-[#dfc76a]" />
+          Connecting to room
         </div>
       </div>
     );
   }
 
   return (
-    <div className="pixel-canvas-shell fixed inset-0 overflow-hidden">
+    <div className="fixed inset-0 overflow-hidden bg-[#171613]">
       <Canvas
         sendMessage={sendMessage}
         subscribe={subscribe}

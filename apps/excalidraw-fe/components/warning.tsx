@@ -1,4 +1,3 @@
-
 interface ConfirmationDialogProps {
   isOpen: boolean;
   title: string;
@@ -16,8 +15,8 @@ const Warning = ({
   message,
   onConfirm,
   onCancel,
-  confirmLabel = "Delete",
-  cancelLabel = "Cancel",
+  confirmLabel = 'Delete',
+  cancelLabel = 'Cancel',
   isDangerous = true,
 }: ConfirmationDialogProps) => {
   if (!isOpen) return null;
@@ -32,22 +31,22 @@ const Warning = ({
       />
 
       {/* Dialog */}
-      <div className="relative bg-white rounded-lg shadow-2xl p-6 max-w-sm mx-4 border border-gray-200">
+      <div className="relative mx-4 max-w-sm rounded-2xl border border-[#454238] bg-[#201f1b] p-6 text-[#f4f0e8] shadow-2xl shadow-black/40">
         {/* Title */}
-        <h2 className={`text-xl font-bold mb-2 ${isDangerous ? "text-red-600" : "text-gray-900"}`}>
+        <h2
+          className={`mb-2 text-xl font-bold ${isDangerous ? 'text-[#e58b7d]' : 'text-[#f4f0e8]'}`}
+        >
           {title}
         </h2>
 
         {/* Message */}
-        <p className="text-gray-600 mb-6 text-sm leading-relaxed">
-          {message}
-        </p>
+        <p className="mb-6 text-sm leading-relaxed text-[#aaa497]">{message}</p>
 
         {/* Action Buttons */}
         <div className="flex gap-3 justify-end">
           <button
             onClick={onCancel}
-            className="px-4 py-2 rounded-md border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+            className="rounded-xl border border-[#454238] px-4 py-2 font-medium text-[#c4c0b7] transition-colors hover:bg-[#292721] focus:outline-none focus:ring-2 focus:ring-[#827d72] focus:ring-offset-2 focus:ring-offset-[#201f1b]"
           >
             {cancelLabel}
           </button>
@@ -55,8 +54,8 @@ const Warning = ({
             onClick={onConfirm}
             className={`px-4 py-2 rounded-md font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 ${
               isDangerous
-                ? "bg-red-600 hover:bg-red-700 focus:ring-red-500"
-                : "bg-blue-600 hover:bg-blue-700 focus:ring-blue-500"
+                ? 'bg-[#c95f54] hover:bg-[#de7165] focus:ring-[#e58b7d]'
+                : 'bg-[#dfc76a] text-[#171613] hover:bg-[#ecd981] focus:ring-[#dfc76a]'
             }`}
           >
             {confirmLabel}
