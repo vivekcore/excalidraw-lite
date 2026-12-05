@@ -1,7 +1,7 @@
-import { api } from "@/lib/axios";
-import { ApiRes, Shapes } from "./types";
-import { Tshape } from "./types";
-import { Listener } from "@/hooks/useWebSocket";
+import { api } from '@/lib/axios';
+import { ApiRes, Shapes } from './types';
+import { Tshape } from './types';
+import { Listener } from '@/hooks/useWebSocket';
 
 export class Game {
   private canvas: HTMLCanvasElement;
@@ -12,6 +12,7 @@ export class Game {
   private maxHistory: number;
   private roomId: string;
   private strokeColor: { current: string };
+  private strokeWidth: { current: number };
   private shapeKind: { current: Tshape };
   private clicked: boolean;
   private startX: number;
@@ -24,6 +25,7 @@ export class Game {
     canvas: HTMLCanvasElement,
     roomId: string,
     strokeColor: { current: string },
+    strokeWidth: { current: number },
     shapeKind: { current: Tshape },
     subscribe: (topic: string, fn: Listener) => () => void,
     sendMessage: (data: string) => void,
@@ -32,13 +34,14 @@ export class Game {
     startY: number = 0,
   ) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext("2d")!;
+    this.ctx = canvas.getContext('2d')!;
     this.existingShapes = [];
     this.history = [];
     this.shapeCount = 0;
     this.maxHistory = 50;
     this.roomId = roomId;
     this.strokeColor = strokeColor;
+    this.strokeWidth = strokeWidth;
     this.shapeKind = shapeKind;
     this.clicked = clicked;
     this.startX = startX;
@@ -51,12 +54,12 @@ export class Game {
     this.initMouseEvents();
   }
   socketMessage() {
-    this.ussub = this.subscribe("shape:create", (data) => {
+    this.ussub = this.subscribe('shape:create', (data) => {
       const parserShape = JSON.parse(data.shape as string);
       this.existingShapes.push(parserShape);
       this.ClearCanvas();
     });
-    this.ussub = this.subscribe("shape:delete", (data) => {
+    this.ussub = this.subscribe('shape:delete', (data) => {
       {
         const shapeId = data.shapeId;
         this.existingShapes = this.existingShapes.filter(
@@ -65,11 +68,11 @@ export class Game {
         this.ClearCanvas();
       }
     });
-    this.ussub = this.subscribe("shape:deleteAll", () => {
+    this.ussub = this.subscribe('shape:deleteAll', () => {
       this.existingShapes = [];
       this.ClearCanvas();
     });
-    this.ussub = this.subscribe("shape:freehand", (data) => {
+    this.ussub = this.subscribe('shape:freehand', (data) => {
       const parsed = data.shape as Shapes;
       this.existingShapes.push(parsed);
       this.ClearCanvas();
@@ -85,7 +88,7 @@ export class Game {
     this.shapeCount = this.existingShapes.length;
     if (this.destroyed) return;
 
-    this.ctx.fillStyle = "black";
+    this.ctx.fillStyle = '#171613';
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
     this.ClearCanvas();
   }
@@ -99,12 +102,15 @@ export class Game {
 
   drawShapes(shape: Shapes) {
     this.ctx.beginPath();
+    this.ctx.lineWidth = shape.strokeWidth ?? 2;
+    this.ctx.lineCap = 'round';
+    this.ctx.lineJoin = 'round';
     switch (shape.type) {
-      case "rectangle":
+      case 'rectangle':
         this.ctx.strokeStyle = shape.strokeColor;
         this.ctx.strokeRect(shape.X, shape.Y, shape.width, shape.height);
         break;
-      case "ellipse":
+      case 'ellipse':
         this.ctx.strokeStyle = shape.strokeColor;
         this.ctx.ellipse(
           shape.centerX,
@@ -116,12 +122,12 @@ export class Game {
           2 * Math.PI,
         );
         break;
-      case "line":
+      case 'line':
         this.ctx.strokeStyle = shape.strokeColor;
         this.ctx.moveTo(shape.startX, shape.startY);
         this.ctx.lineTo(shape.endX, shape.endY);
         break;
-      case "triangle":
+      case 'triangle':
         this.ctx.strokeStyle = shape.strokeColor;
         this.ctx.moveTo((shape.startX + shape.endX) / 2, shape.startY);
         this.ctx.lineTo(shape.startX, shape.endY);
@@ -145,14 +151,14 @@ export class Game {
     }
   }
   initMouseEvents() {
-    this.canvas.addEventListener("mouseup", this.onMouseUp);
-    this.canvas.addEventListener("mousedown", this.onMouseDown);
-    this.canvas.addEventListener("mousemove", this.onMouseMove);
+    this.canvas.addEventListener('mouseup', this.onMouseUp);
+    this.canvas.addEventListener('mousedown', this.onMouseDown);
+    this.canvas.addEventListener('mousemove', this.onMouseMove);
   }
   destroy() {
-    this.canvas.removeEventListener("mouseup", this.onMouseUp);
-    this.canvas.removeEventListener("mousemove", this.onMouseMove);
-    this.canvas.removeEventListener("mousedown", this.onMouseDown);
+    this.canvas.removeEventListener('mouseup', this.onMouseUp);
+    this.canvas.removeEventListener('mousemove', this.onMouseMove);
+    this.canvas.removeEventListener('mousedown', this.onMouseDown);
     this.destroyed = true;
     this.ussub?.();
     this.ussub = undefined;
@@ -161,6 +167,7 @@ export class Game {
   private onMouseDown = (e: MouseEvent) => {
     this.clicked = true;
     this.ctx.strokeStyle = this.strokeColor.current;
+    this.ctx.lineWidth = this.strokeWidth.current;
     this.startX = e.offsetX;
     this.startY = e.offsetY;
   };
@@ -169,23 +176,24 @@ export class Game {
     const width = e.offsetX - this.startX;
     const height = e.offsetY - this.startY;
     this.ctx.strokeStyle = this.strokeColor.current;
+    this.ctx.lineWidth = this.strokeWidth.current;
     switch (this.shapeKind.current) {
-      case "rectangle":
+      case 'rectangle':
         this.BroadCastRectangle(width, height);
         break;
-      case "ellipse":
+      case 'ellipse':
         this.BroadCastEllipse(width, height);
         break;
-      case "line":
+      case 'line':
         this.BroadCastLine(e.offsetX, e.offsetY);
         break;
-      case "triangle":
+      case 'triangle':
         this.BroadCastTriangle(e.offsetX, e.offsetY);
         break;
       default:
         break;
     }
-    if (this.shapeKind.current !== "pencil") {
+    if (this.shapeKind.current !== 'pencil') {
       this.ClearCanvas();
     }
   };
@@ -193,23 +201,24 @@ export class Game {
     if (this.clicked === false) return;
     const width = e.offsetX - this.startX;
     const height = e.offsetY - this.startY;
-
+    this.ClearCanvas();
     this.ctx.strokeStyle = this.strokeColor.current;
+    this.ctx.lineWidth = this.strokeWidth.current;
     this.ctx.beginPath();
     switch (this.shapeKind.current) {
-      case "rectangle":
+      case 'rectangle':
         this.ctx.strokeRect(this.startX, this.startY, width, height);
         break;
-      case "circle":
+      case 'circle':
         this.CreateCircle(width, height);
         break;
-      case "ellipse":
+      case 'ellipse':
         this.CreateEllipse(width, height);
         break;
-      case "line":
+      case 'line':
         this.CreateLine(e.offsetX, e.offsetY);
         break;
-      case "triangle":
+      case 'triangle':
         this.CreateTriangle(e.offsetX, e.offsetY);
         break;
       default:
@@ -245,16 +254,17 @@ export class Game {
   BroadCastRectangle(width: number, height: number) {
     const shape: Shapes = {
       id: crypto.randomUUID(),
-      type: "rectangle",
+      type: 'rectangle',
       strokeColor: this.strokeColor.current,
       X: this.startX,
       Y: this.startY,
       width,
       height,
+      strokeWidth: this.strokeWidth.current,
     };
     this.existingShapes.push(shape);
     const data = JSON.stringify({
-      type: "shape:create",
+      type: 'shape:create',
       roomId: this.roomId,
       shape: JSON.stringify(shape),
     });
@@ -269,16 +279,17 @@ export class Game {
 
     const shape: Shapes = {
       id: crypto.randomUUID(),
-      type: "ellipse",
+      type: 'ellipse',
       centerX,
       centerY,
       radiusX,
       radiusY,
       strokeColor: this.strokeColor.current,
+      strokeWidth: this.strokeWidth.current,
     };
     this.existingShapes.push(shape);
     const data = JSON.stringify({
-      type: "shape:create",
+      type: 'shape:create',
       roomId: this.roomId,
       shape: JSON.stringify(shape),
     });
@@ -287,16 +298,17 @@ export class Game {
   BroadCastLine(offsetX: number, offsetY: number) {
     const shape: Shapes = {
       id: crypto.randomUUID(),
-      type: "line",
+      type: 'line',
       startX: this.startX,
       startY: this.startY,
       endX: offsetX,
       endY: offsetY,
       strokeColor: this.strokeColor.current,
+      strokeWidth: this.strokeWidth.current,
     };
     this.existingShapes.push(shape);
     const data = JSON.stringify({
-      type: "shape:create",
+      type: 'shape:create',
       roomId: this.roomId,
       shape: JSON.stringify(shape),
     });
@@ -305,16 +317,17 @@ export class Game {
   BroadCastTriangle(offsetX: number, offsetY: number) {
     const shape: Shapes = {
       id: crypto.randomUUID(),
-      type: "triangle",
+      type: 'triangle',
       startX: this.startX,
       startY: this.startY,
       endX: offsetX,
       endY: offsetY,
       strokeColor: this.strokeColor.current,
+      strokeWidth: this.strokeWidth.current,
     };
     this.existingShapes.push(shape);
     const data = JSON.stringify({
-      type: "shape:create",
+      type: 'shape:create',
       roomId: this.roomId,
       shape: JSON.stringify(shape),
     });
@@ -329,7 +342,7 @@ export class Game {
     this.history.push(popped);
     this.ClearCanvas();
     const data = {
-      type: "shape:delete",
+      type: 'shape:delete',
       shape: popped,
       roomId: this.roomId,
     };
@@ -341,7 +354,7 @@ export class Game {
     this.existingShapes.push(popped);
     this.ClearCanvas();
     const data = {
-      type: "shape:create",
+      type: 'shape:create',
       shape: JSON.stringify(popped),
       roomId: this.roomId,
     };
