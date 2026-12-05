@@ -1,11 +1,11 @@
-"use client";
-import { useWebSocket } from "@/hooks/useWebSocket";
-import { api } from "@/lib/axios";
-import { getToken } from "@/utils/token";
-import { ArrowLeft, ArrowRight, DoorOpen } from "lucide-react";
-import { useRouter } from "next/navigation";
-import React, { useEffect } from "react";
-import { useForm } from "react-hook-form";
+'use client';
+import { useWebSocket } from '@/hooks/useWebSocket';
+import { api } from '@/lib/axios';
+import { getToken } from '@/utils/token';
+import { ArrowLeft, ArrowRight, DoorOpen } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import React, { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 
 const Page = () => {
   const router = useRouter();
@@ -13,20 +13,19 @@ const Page = () => {
   useEffect(() => {
     const token = getToken();
     if (!token) {
-      router.push("/sign-in");
+      router.push('/sign-in');
     }
   }, [router]);
 
   const { register, handleSubmit } = useForm<{ roomId: string }>();
-  const {status} = useWebSocket()
+  const { status } = useWebSocket();
   const onSubmit = async (data: { roomId: string }) => {
     try {
       const response = await api.get(`/room/find/${data.roomId}`);
       if (response.data.data !== null && status === 'open') {
-        localStorage.setItem('adminId',response.data.data.adminId)
+        localStorage.setItem('adminId', response.data.data.adminId);
         router.push(`/canvas/${data.roomId}`);
       }
-      
     } catch (error) {
       console.log(error);
     }
@@ -40,7 +39,7 @@ const Page = () => {
         >
           <button
             type="button"
-            onClick={() => router.push("/room")}
+            onClick={() => router.push('/room')}
             className="pixel-button px-3 py-2 text-xs"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -67,7 +66,7 @@ const Page = () => {
             <input
               className="pixel-input px-4 py-3"
               type="number"
-              {...register("roomId")}
+              {...register('roomId')}
               id="roomId"
             />
           </div>

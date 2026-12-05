@@ -1,11 +1,11 @@
-"use client";
-import { FeildValues } from "@/components/AuthForm";
-import { api } from "@/lib/axios";
-import { getToken } from "@/utils/token";
-import { ArrowRight, KeyRound, UserPlus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+'use client';
+import { FeildValues } from '@/components/AuthForm';
+import { api } from '@/lib/axios';
+import { getToken } from '@/utils/token';
+import { ArrowRight, KeyRound, UserPlus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 
 interface ISignin {
   email: string;
@@ -16,16 +16,16 @@ const SignIn = () => {
   useEffect(() => {
     const token = getToken();
     if (token) {
-      router.push("/room");
+      router.push('/room');
     }
   }, [router]);
   const { register, handleSubmit } = useForm<ISignin>();
   const onSubmit = async (data: ISignin) => {
     try {
-      const response = await api.post("/auth/signin", data);
-      localStorage.setItem("token", response.data.data.token);
-      localStorage.setItem('userId',response.data.data.user.id)
-      router.push("/room");
+      const response = await api.post('/auth/signin', data);
+      localStorage.setItem('token', response.data.data.token);
+      localStorage.setItem('userId', response.data.data.user.id);
+      router.push('/room');
     } catch (error) {
       console.log(error);
     }
@@ -44,7 +44,7 @@ const SignIn = () => {
           </p>
           <button
             type="button"
-            onClick={() => router.push("/sign-up")}
+            onClick={() => router.push('/sign-up')}
             className="pixel-button mt-6 px-4 py-3"
           >
             <UserPlus className="h-4 w-4" />

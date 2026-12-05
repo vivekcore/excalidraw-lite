@@ -1,10 +1,10 @@
-"use client";
-import { api } from "@/lib/axios";
-import { getToken } from "@/utils/token";
-import { ArrowLeft, ArrowRight, PlusSquare } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+'use client';
+import { api } from '@/lib/axios';
+import { getToken } from '@/utils/token';
+import { ArrowLeft, ArrowRight, PlusSquare } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 
 const Page = () => {
   const router = useRouter();
@@ -12,15 +12,15 @@ const Page = () => {
   useEffect(() => {
     const token = getToken();
     if (!token) {
-      router.push("/sign-in");
+      router.push('/sign-in');
     }
   }, [router]);
 
   const { register, handleSubmit } = useForm<{ name: string }>();
   const onSubmit = async (data: { name: string }) => {
-    const response = await api.post("/room/create-room", data);
+    const response = await api.post('/room/create-room', data);
     const roomId = response.data.data.id;
-    localStorage.setItem('adminId',response.data.data.adminId)
+    localStorage.setItem('adminId', response.data.data.adminId);
     router.push(`/canvas/${roomId}`);
   };
   return (
@@ -32,7 +32,7 @@ const Page = () => {
         >
           <button
             type="button"
-            onClick={() => router.push("/room")}
+            onClick={() => router.push('/room')}
             className="pixel-button px-3 py-2 text-xs"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -58,10 +58,10 @@ const Page = () => {
             </label>
             <input
               className="pixel-input px-4 py-3"
-              {...register("name")}
+              {...register('name')}
               type="text"
               id="name"
-              defaultValue={"Untitled"}
+              defaultValue={'Untitled'}
             />
           </div>
 

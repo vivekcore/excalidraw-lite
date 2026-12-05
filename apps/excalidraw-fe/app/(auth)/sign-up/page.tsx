@@ -1,11 +1,11 @@
-"use client";
-import { FeildValues } from "@/components/AuthForm";
-import { api } from "@/lib/axios";
-import { getToken } from "@/utils/token";
-import { ArrowRight, LogIn, UserPlus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+'use client';
+import { FeildValues } from '@/components/AuthForm';
+import { api } from '@/lib/axios';
+import { getToken } from '@/utils/token';
+import { ArrowRight, LogIn, UserPlus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 
 interface ISignUp {
   name: string;
@@ -17,16 +17,16 @@ const SignUp = () => {
   useEffect(() => {
     const token = getToken();
     if (token) {
-      router.push("/room");
+      router.push('/room');
     }
   }, [router]);
   const { register, handleSubmit } = useForm<ISignUp>();
   const onSubmit = async (data: ISignUp) => {
     try {
-      const response = await api.post("/auth/signup", data);
-      localStorage.setItem("token", response.data.data.token);
-      localStorage.setItem('userId',response.data.data.user.id)
-      router.push("/room");
+      const response = await api.post('/auth/signup', data);
+      localStorage.setItem('token', response.data.data.token);
+      localStorage.setItem('userId', response.data.data.user.id);
+      router.push('/room');
     } catch (error) {
       console.log(error);
     }
@@ -45,7 +45,7 @@ const SignUp = () => {
           </p>
           <button
             type="button"
-            onClick={() => router.push("/sign-in")}
+            onClick={() => router.push('/sign-in')}
             className="pixel-button mt-6 px-4 py-3"
           >
             <LogIn className="h-4 w-4" />
@@ -69,7 +69,12 @@ const SignUp = () => {
             </div>
           </div>
 
-          <FeildValues label="Name" name="name" type="text" register={register} />
+          <FeildValues
+            label="Name"
+            name="name"
+            type="text"
+            register={register}
+          />
           <FeildValues
             label="Email"
             name="email"

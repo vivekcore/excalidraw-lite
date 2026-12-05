@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { getToken } from "@/utils/token";
-import { DoorOpen, Plus, Users } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { getToken } from '@/utils/token';
+import { DoorOpen, Plus, Users } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 const Page = () => {
   const router = useRouter();
 
   useEffect(() => {
     const token = getToken();
-    if (!token || token === "undefined") {
-      router.push("/sign-in");
+    if (!token || token === 'undefined') {
+      router.push('/sign-in');
     }
   }, [router]);
 
@@ -38,7 +38,7 @@ const Page = () => {
 
         <section className="grid gap-5 md:grid-cols-2">
           <button
-            onClick={() => router.push("/room/create-room")}
+            onClick={() => router.push('/room/create-room')}
             className="pixel-card group p-5 text-left sm:p-6"
           >
             <div className="mb-8 grid h-12 w-12 place-items-center border-2 border-[var(--pixel-yellow)] bg-[var(--pixel-yellow)] text-[var(--pixel-ink)] shadow-[4px_4px_0_var(--pixel-ink)]">
@@ -53,7 +53,7 @@ const Page = () => {
           </button>
 
           <button
-            onClick={() => router.push("/room/join-room")}
+            onClick={() => router.push('/room/join-room')}
             className="pixel-card group p-5 text-left sm:p-6"
           >
             <div className="mb-8 grid h-12 w-12 place-items-center border-2 border-[var(--pixel-cyan)] bg-[#0f1320] text-[var(--pixel-cyan)] shadow-[4px_4px_0_var(--pixel-ink)]">
