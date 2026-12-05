@@ -1,22 +1,22 @@
-"use client"
-import { WS_URL } from "@/config";
-import { getToken } from "@/utils/token";
-import { useCallback, useEffect, useRef, useState } from "react";
+'use client';
+import { WS_URL } from '@/config';
+import { getToken } from '@/utils/token';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type SocketMessage = {
   type: string;
-  [key: string]:unknown
+  [key: string]: unknown;
 };
 
 export type Listener = (data: SocketMessage) => void;
 export const useWebSocket = () => {
-  const [status, setStatus] = useState<"connecting" | "open" | "closed">(
-    "connecting",
+  const [status, setStatus] = useState<'connecting' | 'open' | 'closed'>(
+    'connecting',
   );
   const [socket, setSocket] = useState<WebSocket | null>(null);
   const wsRef = useRef<WebSocket | null>(null);
   const listnerRef = useRef<Map<string, Set<Listener>>>(new Map());
-  
+
   const token = getToken();
 
   const connect = useCallback(() => {
@@ -24,14 +24,14 @@ export const useWebSocket = () => {
     wsRef.current = ws;
 
     ws.onopen = () => {
-      setStatus("open");
+      setStatus('open');
       setSocket(ws);
-      ws.send(JSON.stringify({ type: "auth", token }));
+      ws.send(JSON.stringify({ type: 'auth', token }));
     };
 
     ws.onmessage = (event) => {
-      const response = JSON.parse(event.data)
-      if (response.type === "error") {
+      const response = JSON.parse(event.data);
+      if (response.type === 'error') {
         console.log(response.message);
         return;
       }
@@ -40,7 +40,7 @@ export const useWebSocket = () => {
     };
 
     ws.onclose = () => {
-      setStatus("closed");
+      setStatus('closed');
       setSocket(null);
     };
 
@@ -55,11 +55,10 @@ export const useWebSocket = () => {
   }, [connect]);
 
   const sendMessage = useCallback((data: string) => {
-    
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(data);
     } else {
-      console.warn("WebSocket is not open. Message not sent:", data);
+      console.warn('WebSocket is not open. Message not sent:', data);
     }
   }, []);
 
