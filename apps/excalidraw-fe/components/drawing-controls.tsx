@@ -13,6 +13,8 @@ import {
   Trash2,
   Triangle,
   Undo2,
+  Diamond,
+  MoveRight,
   type LucideIcon,
 } from 'lucide-react';
 import type { TEdgeType, Tshape, TStrokeStyle } from '@/draw/types';
@@ -31,9 +33,11 @@ const tools: {
     shortcut: 'R',
     icon: RectangleHorizontal,
   },
+  { id: 'diamond', label: 'Diamond', shortcut: 'D', icon: Diamond },
   { id: 'ellipse', label: 'Ellipse', shortcut: 'E', icon: Circle },
   { id: 'triangle', label: 'Triangle', shortcut: 'T', icon: Triangle },
   { id: 'line', label: 'Line', shortcut: 'L', icon: Minus },
+  { id: 'arrow', label: 'Arrow', shortcut: 'A', icon: MoveRight },
 ];
 
 interface DrawingControlsProps {
@@ -159,6 +163,9 @@ export default function DrawingControls({
               <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-neutral-800 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 sm:block">
                 {label}{' '}
                 <span className="ml-1 text-neutral-400">{shortcut}</span>
+              </span>
+              <span className="absolute text-[8px] right-1 bottom-0">
+                {shortcut}
               </span>
             </button>
           );

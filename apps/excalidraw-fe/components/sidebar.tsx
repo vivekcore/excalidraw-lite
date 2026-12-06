@@ -27,12 +27,12 @@ const strokeStyles = [
 ];
 const edgesStyle = [
   {
-    type:"round",
+    type: 'round',
   },
   {
-    type:"square",
-  }
-]
+    type: 'square',
+  },
+];
 
 interface SideBarProps {
   color: string;
@@ -53,10 +53,10 @@ export default function SideBar({
   edgeType,
   onStrokeWidthChange,
   onStrokeStyleChange,
-  onEdgeChange
+  onEdgeChange,
 }: SideBarProps) {
   const [stylePanelOpen, setStylePanelOpen] = useState(true);
-console.log(edgeType);
+  console.log(edgeType);
   return (
     <>
       <button
@@ -192,7 +192,9 @@ console.log(edgeType);
               return (
                 <button
                   key={style.type}
-                  onClick={() =>  onStrokeStyleChange(style.type as TStrokeStyle)}
+                  onClick={() =>
+                    onStrokeStyleChange(style.type as TStrokeStyle)
+                  }
                   className={`flex h-10 flex-col items-center justify-center gap-1 rounded-lg transition-colors ${
                     strokeStyle === style.type
                       ? 'bg-[#dfc76a]/15 text-[#dfc76a]'
@@ -208,7 +210,7 @@ console.log(edgeType);
         </div>
 
         <div className="my-4 h-px bg-neutral-800" />
-            <div>
+        <div>
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-400">
               Edges Style
@@ -223,7 +225,7 @@ console.log(edgeType);
               return (
                 <button
                   key={style.type}
-                   onClick={() =>  onEdgeChange(style.type as TEdgeType)}
+                  onClick={() => onEdgeChange(style.type as TEdgeType)}
                   className={`flex h-10 flex-col items-center justify-center gap-1 rounded-lg transition-colors  ${
                     edgeType === style.type
                       ? 'bg-[#dfc76a]/15 text-[#dfc76a]'
@@ -231,7 +233,7 @@ console.log(edgeType);
                   }`}
                   title={style.type}
                 >
-               <Icon/>
+                  <Icon />
                 </button>
               );
             })}

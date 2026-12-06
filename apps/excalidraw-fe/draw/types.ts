@@ -3,12 +3,14 @@ export type Tshape =
   | 'rectangle'
   | 'ellipse'
   | 'triangle'
+  | 'diamond'
   | 'line'
+  | 'arrow'
   | 'pencil'
   | null;
 
 export type TStrokeStyle = 'Solid' | 'Dotted' | 'Dashed';
-export type TEdgeType = 'round' | 'square'
+export type TEdgeType = 'round' | 'square';
 
 export type ShapesAttributes = {
   width: number;
@@ -46,7 +48,25 @@ export type Shapes =
     }
   | {
       id: string;
+      type: 'arrow';
+      startX: number;
+      startY: number;
+      endX: number;
+      endY: number;
+      attributes: ShapesAttributes;
+    }
+  | {
+      id: string;
       type: 'triangle';
+      startX: number;
+      startY: number;
+      endX: number;
+      endY: number;
+      attributes: ShapesAttributes;
+    }
+  | {
+      id: string;
+      type: 'diamond';
       startX: number;
       startY: number;
       endX: number;

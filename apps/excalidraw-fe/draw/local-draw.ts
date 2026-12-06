@@ -12,7 +12,7 @@ export class LocalGame {
   private strokeColor: { current: string };
   private strokeWidth: { current: number };
   private strokeStyle: { current: TStrokeStyle };
-  private edgeType: {current: TEdgeType};
+  private edgeType: { current: TEdgeType };
   private shapeKind: { current: Tshape };
   private clicked: boolean;
   private startX: number;
@@ -23,7 +23,7 @@ export class LocalGame {
     strokeColor: { current: string },
     strokeWidth: { current: number },
     strokeStyle: { current: TStrokeStyle },
-    edgeType: {current: TEdgeType},
+    edgeType: { current: TEdgeType },
     shapeKind: { current: Tshape },
     clicked: boolean = false,
     startX: number = 0,
@@ -68,51 +68,153 @@ export class LocalGame {
       this.drawShapes(shape);
     });
   }
- getStrokeType(type:TStrokeStyle=this.strokeStyle.current) {
-  if (type === 'Solid') {
+  getStrokeType(type: TStrokeStyle = this.strokeStyle.current) {
+    if (type === 'Solid') {
       this.ctx.setLineDash([]);
     } else if (type === 'Dashed') {
       this.ctx.setLineDash([10, 5]);
     } else if (type === 'Dotted') {
       this.ctx.setLineDash([1, 8]);
     }
- }
+  }
   drawShapes(shape: Shapes) {
     this.ctx.strokeStyle = this.strokeColor.current;
     this.ctx.lineWidth = this.strokeWidth.current;
-    this.ctx.quadraticCurveTo(200, 100, 200, 120);
 
     this.getStrokeType();
     this.ctx.beginPath();
     switch (shape.type) {
       case 'rectangle':
+        if (shape.attributes.edge === 'round') {
+          this.ctx.roundRect(shape.X, shape.Y, shape.width, shape.height, 20);
+        } else {
+          this.ctx.strokeRect(shape.X, shape.Y, shape.width, shape.height);
+        }
         this.ctx.strokeStyle = shape.attributes.color;
-        this.ctx.lineWidth = shape.attributes.width
-        this.getStrokeType(shape.attributes.style)
-        this.ctx.strokeRect(shape.X, shape.Y, shape.width, shape.height);
+        this.ctx.lineWidth = shape.attributes.width;
+        this.getStrokeType(shape.attributes.style);
         break;
       case 'ellipse':
         this.ctx.strokeStyle = shape.attributes.color;
-        this.ctx.lineWidth = shape.attributes.width
-        this.getStrokeType(shape.attributes.style)
-        this.ctx.ellipse(shape.centerX,shape.centerY,shape.radiusX,shape.radiusY,0,0,2 * Math.PI,);
+        this.ctx.lineWidth = shape.attributes.width;
+        this.getStrokeType(shape.attributes.style);
+        this.ctx.ellipse(
+          shape.centerX,
+          shape.centerY,
+          shape.radiusX,
+          shape.radiusY,
+          0,
+          0,
+          2 * Math.PI,
+        );
         break;
       case 'line':
         this.ctx.strokeStyle = shape.attributes.color;
-        this.ctx.lineWidth = shape.attributes.width
-        this.getStrokeType(shape.attributes.style)
+        this.ctx.lineWidth = shape.attributes.width;
+        this.getStrokeType(shape.attributes.style);
         this.ctx.moveTo(shape.startX, shape.startY);
         this.ctx.lineTo(shape.endX, shape.endY);
         break;
       case 'triangle':
         this.ctx.strokeStyle = shape.attributes.color;
-        this.ctx.lineWidth = shape.attributes.width
-        this.getStrokeType(shape.attributes.style)
-        this.ctx.moveTo((shape.startX + shape.endX) / 2, shape.startY);
-        this.ctx.lineTo(shape.startX, shape.endY);
-        this.ctx.lineTo(shape.endX, shape.endY);
+        this.ctx.lineWidth = shape.attributes.width;
+        this.getStrokeType(shape.attributes.style);
+        if (shape.attributes.edge === 'round') {
+          const x1 = (shape.startX + shape.endX) / 2;
+          const y1 = shape.startY;
+          const x2 = shape.endX;
+          const y2 = shape.endY;
+          const x3 = shape.startX;
+          const y3 = shape.endY;
+
+          const radius = 12;
+
+          this.ctx.moveTo((x1 + x3) / 2, (y1 + y3) / 2);
+
+          this.ctx.arcTo(x1, y1, x2, y2, radius);
+          this.ctx.arcTo(x2, y2, x3, y3, radius);
+          this.ctx.arcTo(x3, y3, x1, y1, radius);
+        } else {
+          this.ctx.moveTo((shape.startX + shape.endX) / 2, shape.startY);
+          this.ctx.lineTo(shape.startX, shape.endY);
+          this.ctx.lineTo(shape.endX, shape.endY);
+        }
+
         this.ctx.closePath();
         break;
+      case 'diamond':
+
+        this.ctx.strokeStyle = shape.attributes.color;
+        this.ctx.lineWidth = shape.attributes.width;
+        this.getStrokeType(shape.attributes.style);
+
+        const midX = (shape.startX + shape.endX) / 2;
+        const midY = (shape.startY + shape.endY) / 2;
+
+        const top = { x: midX, y: shape.startY };
+        const right = { x: shape.endX, y: midY };
+        const bottom = { x: midX, y: shape.endY };
+        const left = { x: shape.startX, y: midY };
+
+        if (shape.attributes.edge === 'round') {
+          const w = Math.abs(shape.endX - shape.startX);
+          const h = Math.abs(shape.endY - shape.startY);
+          const radius = Math.min(12, w / 4, h / 4);
+
+          this.ctx.moveTo((left.x + top.x) / 2, (left.y + top.y) / 2);
+          this.ctx.arcTo(top.x, top.y, right.x, right.y, radius);
+          this.ctx.arcTo(right.x, right.y, bottom.x, bottom.y, radius);
+          this.ctx.arcTo(bottom.x, bottom.y, left.x, left.y, radius);
+          this.ctx.arcTo(left.x, left.y, top.x, top.y, radius);
+        } else {
+          this.ctx.moveTo(top.x, top.y);
+          this.ctx.lineTo(right.x, right.y);
+          this.ctx.lineTo(bottom.x, bottom.y);
+          this.ctx.lineTo(left.x, left.y);
+        }
+        this.ctx.closePath();
+        break;
+      case 'arrow':
+
+        this.ctx.strokeStyle = shape.attributes.color;
+        this.ctx.lineWidth = shape.attributes.width;
+        this.getStrokeType(shape.attributes.style);
+
+        const { startX, startY, endX, endY } = shape;
+
+        if (shape.attributes.edge === 'round') {
+          this.ctx.lineCap = 'round';
+          this.ctx.lineJoin = 'round';
+        } else {
+          this.ctx.lineCap = 'butt';
+          this.ctx.lineJoin = 'miter';
+        }
+
+        const angle = Math.atan2(endY - startY, endX - startX);
+        const length = Math.hypot(endX - startX, endY - startY);
+
+        // head size, but never bigger than the arrow itself while dragging
+        const headLength = Math.min(16, length / 2);
+        const headAngle = Math.PI / 6; // 30 degrees
+
+        // the line
+        this.ctx.moveTo(startX, startY);
+        this.ctx.lineTo(endX, endY);
+
+        // the head (two lines going back from the tip)
+        this.ctx.moveTo(endX, endY);
+        this.ctx.lineTo(
+          endX - headLength * Math.cos(angle - headAngle),
+          endY - headLength * Math.sin(angle - headAngle),
+        );
+        this.ctx.moveTo(endX, endY);
+        this.ctx.lineTo(
+          endX - headLength * Math.cos(angle + headAngle),
+          endY - headLength * Math.sin(angle + headAngle),
+        );
+
+        break;
+
       default:
         break;
     }
@@ -144,7 +246,6 @@ export class LocalGame {
     this.clicked = true;
     this.startX = e.offsetX;
     this.startY = e.offsetY;
-
   };
   private onMouseUp = (e: MouseEvent) => {
     this.clicked = false;
@@ -164,10 +265,16 @@ export class LocalGame {
       case 'triangle':
         this.BroadCastTriangle(e.offsetX, e.offsetY);
         break;
+      case 'diamond':
+        this.BroadCastDiamond(e.offsetX, e.offsetY);
+        break;
+      case 'arrow':
+        this.BroadCastArrow(e.offsetX, e.offsetY);
+        break;
       default:
         break;
     }
-      this.ClearCanvas();
+    this.ClearCanvas();
   };
   private onMouseMove = (e: MouseEvent) => {
     if (this.clicked === false) return;
@@ -175,12 +282,16 @@ export class LocalGame {
     const height = e.offsetY - this.startY;
     this.ClearCanvas();
     this.getStrokeType();
-    this.ctx.quadraticCurveTo(200, 100, 200, 120);
 
     this.ctx.beginPath();
     switch (this.shapeKind.current) {
       case 'rectangle':
-        this.ctx.strokeRect(this.startX, this.startY, width, height);
+        if (this.edgeType.current === 'round') {
+          this.ctx.roundRect(this.startX, this.startY, width, height, 20);
+        } else {
+          this.ctx.strokeRect(this.startX, this.startY, width, height);
+        }
+
         break;
       case 'circle':
         this.CreateCircle(width, height);
@@ -193,6 +304,12 @@ export class LocalGame {
         break;
       case 'triangle':
         this.CreateTriangle(e.offsetX, e.offsetY);
+        break;
+      case 'diamond':
+        this.CreateDiamond(e.offsetX, e.offsetY);
+        break;
+      case 'arrow':
+        this.CreateArrow(e.offsetX, e.offsetY);
         break;
       default:
         break;
@@ -217,11 +334,116 @@ export class LocalGame {
     this.ctx.moveTo(this.startX, this.startY);
     this.ctx.lineTo(offsetX, offsetY);
   }
+  // biggest radius that fits at corner b (neighbors are a and c)
+  private maxCornerRadius(
+    a: { x: number; y: number },
+    b: { x: number; y: number },
+    c: { x: number; y: number },
+  ) {
+    const v1x = a.x - b.x,
+      v1y = a.y - b.y;
+    const v2x = c.x - b.x,
+      v2y = c.y - b.y;
+    const l1 = Math.hypot(v1x, v1y);
+    const l2 = Math.hypot(v2x, v2y);
+    if (l1 === 0 || l2 === 0) return 0;
+
+    const cos = (v1x * v2x + v1y * v2y) / (l1 * l2);
+    const angle = Math.acos(Math.max(-1, Math.min(1, cos)));
+
+    // each edge is shared by two corners, so each can use at most half of it
+    const maxTangent = Math.min(l1, l2) / 2;
+    return maxTangent * Math.tan(angle / 2);
+  }
+
   CreateTriangle(offsetX: number, offsetY: number) {
-    this.ctx.moveTo((this.startX + offsetX) / 2, this.startY);
-    this.ctx.lineTo(this.startX, offsetY);
-    this.ctx.lineTo(offsetX, offsetY);
+    const top = { x: (this.startX + offsetX) / 2, y: this.startY };
+    const right = { x: offsetX, y: offsetY };
+    const left = { x: this.startX, y: offsetY };
+
+    const base = 12;
+    const rTop = Math.min(base, this.maxCornerRadius(left, top, right));
+    const rRight = Math.min(base, this.maxCornerRadius(top, right, left));
+    const rLeft = Math.min(base, this.maxCornerRadius(right, left, top));
+
+    const tooSmall = Math.min(rTop, rRight, rLeft) < 0.5;
+
+    if (this.edgeType.current === 'round' && !tooSmall) {
+      // start at the midpoint of the left edge so every corner gets rounded
+      this.ctx.moveTo((top.x + left.x) / 2, (top.y + left.y) / 2);
+      this.ctx.arcTo(top.x, top.y, right.x, right.y, rTop);
+      this.ctx.arcTo(right.x, right.y, left.x, left.y, rRight);
+      this.ctx.arcTo(left.x, left.y, top.x, top.y, rLeft);
+    } else {
+      this.ctx.moveTo(top.x, top.y);
+      this.ctx.lineTo(left.x, left.y);
+      this.ctx.lineTo(right.x, right.y);
+    }
     this.ctx.closePath();
+  }
+
+  CreateDiamond(offsetX: number, offsetY: number) {
+    const midX = (this.startX + offsetX) / 2;
+    const midY = (this.startY + offsetY) / 2;
+
+    const top = { x: midX, y: this.startY };
+    const right = { x: offsetX, y: midY };
+    const bottom = { x: midX, y: offsetY };
+    const left = { x: this.startX, y: midY };
+
+    if (this.edgeType.current === 'round') {
+      // limit radius so tiny shapes don't break
+      const w = Math.abs(offsetX - this.startX);
+      const h = Math.abs(offsetY - this.startY);
+      const radius = Math.min(12, w / 4, h / 4);
+
+      // start at the midpoint of the top-left edge
+      this.ctx.moveTo((left.x + top.x) / 2, (left.y + top.y) / 2);
+      this.ctx.arcTo(top.x, top.y, right.x, right.y, radius);
+      this.ctx.arcTo(right.x, right.y, bottom.x, bottom.y, radius);
+      this.ctx.arcTo(bottom.x, bottom.y, left.x, left.y, radius);
+      this.ctx.arcTo(left.x, left.y, top.x, top.y, radius);
+    } else {
+      this.ctx.moveTo(top.x, top.y);
+      this.ctx.lineTo(right.x, right.y);
+      this.ctx.lineTo(bottom.x, bottom.y);
+      this.ctx.lineTo(left.x, left.y);
+    }
+    this.ctx.closePath();
+  }
+
+  CreateArrow(offsetX: number, offsetY: number) {
+    const angle = Math.atan2(offsetY - this.startY, offsetX - this.startX);
+    const length = Math.hypot(offsetX - this.startX, offsetY - this.startY);
+
+    // head size, but never bigger than half the arrow while dragging
+    const headLength = Math.min(16, length / 2);
+    const headAngle = Math.PI / 6; // 30 degrees
+
+    // the line
+    this.ctx.moveTo(this.startX, this.startY);
+    this.ctx.lineTo(offsetX, offsetY);
+
+    // the head (two lines going back from the tip)
+    this.ctx.moveTo(offsetX, offsetY);
+    this.ctx.lineTo(
+      offsetX - headLength * Math.cos(angle - headAngle),
+      offsetY - headLength * Math.sin(angle - headAngle),
+    );
+    this.ctx.moveTo(offsetX, offsetY);
+    this.ctx.lineTo(
+      offsetX - headLength * Math.cos(angle + headAngle),
+      offsetY - headLength * Math.sin(angle + headAngle),
+    );
+
+    // round or sharp ends, matching your edge style option
+    if (this.edgeType.current === 'round') {
+      this.ctx.lineCap = 'round';
+      this.ctx.lineJoin = 'round';
+    } else {
+      this.ctx.lineCap = 'butt';
+      this.ctx.lineJoin = 'miter';
+    }
   }
 
   BroadCastRectangle(width: number, height: number) {
@@ -232,12 +454,12 @@ export class LocalGame {
       Y: this.startY,
       width,
       height,
-           attributes:{
-        style:this.strokeStyle.current,
-        color:this.strokeStyle.current,
-        width:this.strokeWidth.current,
-        edge:this.edgeType.current
-      }
+      attributes: {
+        style: this.strokeStyle.current,
+        color: this.strokeStyle.current,
+        width: this.strokeWidth.current,
+        edge: this.edgeType.current,
+      },
     };
     this.existingShapes.push(shape);
 
@@ -257,12 +479,12 @@ export class LocalGame {
       centerY,
       radiusX,
       radiusY,
-           attributes:{
-        style:this.strokeStyle.current,
-        color:this.strokeColor.current,
-        width:this.strokeWidth.current,
-        edge:this.edgeType.current
-      }
+      attributes: {
+        style: this.strokeStyle.current,
+        color: this.strokeColor.current,
+        width: this.strokeWidth.current,
+        edge: this.edgeType.current,
+      },
     };
     this.existingShapes.push(shape);
     createDrawing(shape);
@@ -275,13 +497,12 @@ export class LocalGame {
       startY: this.startY,
       endX: offsetX,
       endY: offsetY,
-           attributes:{
-        style:this.strokeStyle.current,
-        color:this.strokeColor.current,
-        width:this.strokeWidth.current,
-        edge:this.edgeType.current
-      }
-
+      attributes: {
+        style: this.strokeStyle.current,
+        color: this.strokeColor.current,
+        width: this.strokeWidth.current,
+        edge: this.edgeType.current,
+      },
     };
     this.existingShapes.push(shape);
     createDrawing(shape);
@@ -294,17 +515,54 @@ export class LocalGame {
       startY: this.startY,
       endX: offsetX,
       endY: offsetY,
-      attributes:{
-        style:this.strokeStyle.current,
-        color:this.strokeColor.current,
-        width:this.strokeWidth.current,
-        edge:this.edgeType.current
-      }
+      attributes: {
+        style: this.strokeStyle.current,
+        color: this.strokeColor.current,
+        width: this.strokeWidth.current,
+        edge: this.edgeType.current,
+      },
     };
     this.existingShapes.push(shape);
     createDrawing(shape);
   }
 
+  BroadCastDiamond(offsetX: number, offsetY: number) {
+    const shape: Shapes = {
+      id: crypto.randomUUID(),
+      type: 'diamond',
+      startX: this.startX,
+      startY: this.startY,
+      endX: offsetX,
+      endY: offsetY,
+      attributes: {
+        style: this.strokeStyle.current,
+        color: this.strokeColor.current,
+        width: this.strokeWidth.current,
+        edge: this.edgeType.current,
+      },
+    };
+    this.existingShapes.push(shape);
+    createDrawing(shape);
+  }
+
+  BroadCastArrow(offsetX: number, offsetY: number) {
+    const shape: Shapes = {
+      id: crypto.randomUUID(),
+      type: 'arrow',
+      startX: this.startX,
+      startY: this.startY,
+      endX: offsetX,
+      endY: offsetY,
+      attributes: {
+        style: this.strokeStyle.current,
+        color: this.strokeColor.current,
+        width: this.strokeWidth.current,
+        edge: this.edgeType.current,
+      },
+    };
+    this.existingShapes.push(shape);
+    createDrawing(shape);
+  }
   //functionalities
 
   undo() {

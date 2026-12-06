@@ -13,17 +13,16 @@ export default function LocalCanvas() {
   const [shape, setShape] = useState<Tshape>(null);
   const [strokeWidth, setStrokeWidth] = useState(2);
   const [strokeStyle, setStrokeStyle] = useState<TStrokeStyle>('Solid');
-  const [edgeType,setEdgeType] = useState<TEdgeType>("round");
+  const [edgeType, setEdgeType] = useState<TEdgeType>('round');
   const shapeRef = useRef<Tshape>(null);
   const colorRef = useRef(color);
   const strokeStyleRef = useRef(strokeStyle);
   const strokeWidthRef = useRef(strokeWidth);
-  const edgeTypeRef = useRef(edgeType)
+  const edgeTypeRef = useRef(edgeType);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<LocalGame>(null);
   const router = useRouter();
   const [showConfirm, setShowConfirm] = useState(false);
-  
 
   useEffect(() => {
     colorRef.current = color;
@@ -39,7 +38,7 @@ export default function LocalCanvas() {
 
   useEffect(() => {
     edgeTypeRef.current = edgeType;
-  }, [edgeType])
+  }, [edgeType]);
   useEffect(() => {
     shapeRef.current = shape;
   }, [shape]);
@@ -76,17 +75,25 @@ export default function LocalCanvas() {
         case '2':
           setShape('rectangle');
           break;
-        case 'e':
+        case 'd':
         case '3':
+          setShape('diamond');
+          break;
+        case 'e':
+        case '4':
           setShape('ellipse');
           break;
         case 't':
-        case '4':
-          setShape('triangle');
+        case '5':
+          setShape('triangle')
           break;
         case 'l':
-        case '5':
+        case '6':
           setShape('line');
+          break;
+        case 'a':
+        case '7':
+          setShape('arrow')
           break;
       }
     };
@@ -97,8 +104,8 @@ export default function LocalCanvas() {
 
   const handleClearCanvas = async () => {
     await deleteAllDrawings();
-    setShowConfirm(false)
-  }
+    setShowConfirm(false);
+  };
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#171613]">

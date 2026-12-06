@@ -17,8 +17,18 @@ export const SolidStroke = (p: Props) => (
   </svg>
 );
 export const SharpeEdge = (p: Props) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-    fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...p}
+  >
     <path d="M11 21v-2.002" />
     <path d="M3 3h16a2 2 0 0 1 2 2v16" />
     <path d="M5 13H3" />
@@ -27,8 +37,18 @@ export const SharpeEdge = (p: Props) => (
 );
 
 export const RoundEdge = (p: Props) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-    fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...p}
+  >
     <path d="M11 21v-2.002" />
     <path d="M3 3h8a10 10 0 0 1 10 10v8" />
     <path d="M5 13H3" />
@@ -144,7 +164,7 @@ export const strokeIcons = {
   Dotted: DottedStroke,
   Dashed: DashedStroke,
   square: SharpeEdge,
-  round: RoundEdge
+  round: RoundEdge,
   //   pixel: PixelStroke,
   //   sketch: SketchStroke,
   //   marker: MarkerStroke,

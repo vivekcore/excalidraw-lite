@@ -149,7 +149,6 @@ export default function Canvas({
         roomId={roomId}
         copied={copied}
         onCopyRoomId={handleCopyRoomId}
-        
         onClear={isAdmin ? () => setShowConfirm(true) : undefined}
       />
       <Warning
